@@ -192,11 +192,13 @@ pub fn format_score(score: f32) -> String {
         }
         return format!("{rounded_tenth:.1}");
     }
-    // Right above a tier threshold (e.g. -10.96): show 2 decimals so displayed score stays in tier.
-    if score > 0.0 {
-        format!("+{score:.2}")
+    // Right above a tier threshold (e.g. -10.996): truncate toward zero to 2 decimals so the
+    // displayed number never crosses into the lower tier.
+    let trunc_hundredth = (score * 100.0).trunc() / 100.0;
+    if trunc_hundredth > 0.0 {
+        format!("+{trunc_hundredth:.2}")
     } else {
-        format!("{score:.2}")
+        format!("{trunc_hundredth:.2}")
     }
 }
 
@@ -753,9 +755,11 @@ mod tests {
         assert_eq!(format_score(4.0), "+4");
         assert_eq!(format_score(-38.0), "-38");
         assert_eq!(format_score(-38.5), "-38.5");
-        // Must not round -10.96 to -11 (which is Hardened) while in Professional.
+        // Must not round -10.96 or -10.996 to -11 (which is Hardened) while in Professional.
         assert_eq!(format_score(-10.96), "-10.96");
+        assert_eq!(format_score(-10.996), "-10.99");
         assert_eq!(format_score(-40.96), "-40.96");
+        assert_eq!(format_score(-40.996), "-40.99");
         assert_eq!(format_score(-70.96), "-70.96");
         assert_eq!(format_score(-11.0), "-11");
     }

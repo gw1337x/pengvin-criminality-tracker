@@ -71,7 +71,6 @@ const RECORD_COND_OFFSET: usize = 0x148;
 
 // Verified title script natives.
 const N_GET_PLAYER_CHARACTER_HASH: u64 = 0x6BB6_83FC_651C_CE47;
-const N_IS_GAMEPLAY_CAM_RENDERING: u64 = 0xB7CB_1BED_799F_158E;
 const N_IS_SCREEN_FADED_OUT: u64 = 0x20D0_07B8_0AB8_D37F;
 const N_GET_IS_LOADING_SCREEN_ACTIVE: u64 = 0x6F9A_64F3_8E2B_40A7;
 const N_IS_CUTSCENE_PLAYING: u64 = 0x5729_0336_25ED_A6F2;
@@ -534,6 +533,8 @@ fn query_active_character(host: Host) -> Option<Character> {
 // ---------------------------------------------------------------------------
 
 impl NativeMod for CriminalityTracker {
+    const HAS_OVERLAY: bool = true;
+
     fn init(host: Host) -> Result<Self, String> {
         let cfg_ids = ConfigIds::register(host);
         let initial_settings = cfg_ids.read(host);
@@ -724,7 +725,6 @@ impl NativeMod for CriminalityTracker {
         let loading = call_bool_native(self.host, N_GET_IS_LOADING_SCREEN_ACTIVE).unwrap_or(false);
         let faded_out = call_bool_native(self.host, N_IS_SCREEN_FADED_OUT).unwrap_or(false);
         let cutscene = call_bool_native(self.host, N_IS_CUTSCENE_PLAYING).unwrap_or(false);
-        let gameplay_cam = call_bool_native(self.host, N_IS_GAMEPLAY_CAM_RENDERING).unwrap_or(true);
         let paused = call_i32_native(self.host, N_GET_PAUSE_STATE_FLAGS).is_some_and(|f| f != 0);
 
         let Ok(mut st) = self.state.lock() else {
@@ -756,7 +756,7 @@ impl NativeMod for CriminalityTracker {
             return;
         }
 
-        st.hud_allowed = gameplay_cam && !cutscene && !paused;
+        st.hud_allowed = !cutscene && !paused;
 
         let active_char = query_active_character(self.host);
         st.tracker.set_active_character(active_char);
