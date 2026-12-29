@@ -1,0 +1,27 @@
+[package]
+name = "criminality-tracker"
+description = "Criminality Tracker: numeric Criminal Profile HUD pop-up mod for PengVIn ModLoader ABI v1.6"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "criminality_tracker"
+crate-type = ["cdylib"]
+
+[dependencies]
+pengvin-mod = { path = "vendor/pengvin-mod" }
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+panic = "unwind"
+
+# PengVIn builds mods added by source link with this profile.
+[profile.quick]
+inherits = "release"
+lto = "off"
+incremental = true
+
+[workspace]

@@ -1,0 +1,7 @@
+name = "Criminality Tracker"
+version = "0.1.0"
+author = "gw1337x"
+description = "Shows numeric Criminal Profile score increases and decreases, current tier, and a compact tier progress bar on the HUD whenever Criminal Profile changes occur."
+abi = "1.6"
+library = "libcriminality_tracker.so"
+enabled = false
